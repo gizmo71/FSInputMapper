@@ -6,21 +6,20 @@ using Microsoft.FlightSimulator.SimConnect;
 using SimConnectzmo;
 using System;
 
-//https://docs.flightsimulator.com/msfs2024/flighting/html/6_Programming_APIs/SimConnect/API_Reference/Camera/Camera_API.htm
+//https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/api-reference/camera/camera-api/
 //https://devsupport.flightsimulator.com/t/camera-api-discussion/17193
 namespace Controlzmo.Views
 {
     [Component, RequiredArgsConstructor]
-    public partial class ExperimentalCameraLoggingShizzle : IButtonCallback<TmFerrariGamepad>
+    public partial class ExperimentalCameraToggle : IButtonCallback<TmFerrariGamepad>
     {
-        private readonly CameraState state;
+        //private readonly CameraState state;
         private readonly IHubContext<ControlzmoHub, IControlzmoHub> hub;
         private bool isCallbackDefined;
 
-        public int GetButton() => TmFerrariGamepad.BUTTON_RIGHT_STICK;
-
-        public void OnPress(ExtendedSimConnect simConnect)
-        {
+        public int GetButton() => TmFerrariGamepad.BUTTON_LEFT_STICK;
+        // This locks out all other camera control by default.
+        public void OnPress(ExtendedSimConnect simConnect) {
             if (!isCallbackDefined)
             {
 #pragma warning disable CS0162 // Unreachable code detected
@@ -31,14 +30,11 @@ namespace Controlzmo.Views
                 simConnect.SubscribeToCameraStatusUpdate();
                 isCallbackDefined = true;
             }
+
+            simConnect.CameraAcquire("Controlzmo");
         }
 
-        public void OnRelease(ExtendedSimConnect simConnect)
-        {
-            if (true && state.Current == CameraState.CHASE) {
-                simConnect.EnumerateCameraDefinitions();
-            }
-        }
+        public void OnRelease(ExtendedSimConnect simConnect) => simConnect.CameraRelease(null);
 
         private void ReceiveCameraStatus(SimConnect simConnect, SIMCONNECT_RECV_CAMERA_STATUS data)
         {
@@ -53,8 +49,7 @@ namespace Controlzmo.Views
         {
             hub.Clients.All.SetFromSim("camera", $"x={data.CameraData.Position.x}\ny={data.CameraData.Position.y}\nz={data.CameraData.Position.z}");
         }
-
-/*What do we do with camera defintions? 1 of 2, size 40988 with 159
+/*These can be used via SimConnect_CameraSetUsingCameraDefinition 1 of 2, size 40988 with 159
         [0/0] Pilot
         [0/1] ClosePilot
         [0/2] LandingPilot
@@ -263,16 +258,6 @@ What do we do with camera defintions? 2 of 2, size 10268 with 39
         }
     }
 
-    [Component, RequiredArgsConstructor]
-    public partial class ExperimentalCameraToggle : IButtonCallback<TmFerrariGamepad>
-    {
-        private static String CAMERA_NAME = "Gizmocam";
-        public int GetButton() => TmFerrariGamepad.BUTTON_LEFT_STICK;
-        // This locks out all other camera control by default.
-        public void OnPress(ExtendedSimConnect simConnect) => simConnect.CameraAcquire(CAMERA_NAME);
-        public void OnRelease(ExtendedSimConnect simConnect) => simConnect.CameraRelease(CAMERA_NAME);
-    }
-
     [Component]
     public partial class TestDaOutputs : IAxisCallback<T16000mHotas>
     {
@@ -283,17 +268,21 @@ What do we do with camera defintions? 2 of 2, size 10268 with 39
 Console.WriteLine($"**--** @new {@new - 0.5}");
             SIMCONNECT_DATA_CAMERA data = new SIMCONNECT_DATA_CAMERA {
                 PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.EYEPOINT,
+              /*PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT, //_DATUM -- both seem the same for the Fenix
+                PositionReferentialObjectId = (uint)SimConnect.SIMCONNECT_OBJECT_ID_USER,*/
+                // Other referentials: SIMOBJECT, SIMOBJECT_DATUM, WORLD (lat-lon-alt specified where?)
+                // Distances are expressed in metres
                 // x is left/right, with + being left(!)
                 // y is up/down, with + being up
                 // z is fore/aft with + being fore
                 // Note that the eyepoint in the Fenix is actually where the pilot's bum sits, and in the A330 it's in the cabin!
                 Position = new SIMCONNECT_DATA_XYZ { x = 0.0, y = 0.0, z = 15.0 * (@new - 0.5) },
                 // Other things we could set:
-                //public SIMCONNECT_DATA_XYZ TargetedPos;
-                //public SIMCONNECT_DATA_PBH Pbh;
-                //public SIMCONNECT_POSITION_REFERENTIAL RotationReferential;
-                //public uint RotationReferentialObjectId;
-                //public double Fov;
+                //SIMCONNECT_DATA_XYZ TargetedPos // "TARGETED"
+                //SIMCONNECT_DATA_PBH Pbh // "ROTATION" pitch/bank/heading - only one of this and "TARGETED" can be set at a time
+                //SIMCONNECT_POSITION_REFERENTIAL RotationReferential
+                //uint RotationReferentialObjectId
+                // double Fov
             };
 // Data mask values: NONE (not useful!), POSITION, ROTATION, TARGETED, FOV; REFERENTIAL is not supplied and is probably implied
             SIMCONNECT_CAMERA_DATA_MASK mask = SIMCONNECT_CAMERA_DATA_MASK.POSITION;
