@@ -2,6 +2,7 @@
 using Controlzmo.Systems.JetBridge;
 using Lombok.NET;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.FlightSimulator.SimConnect;
 using SimConnectzmo;
 using System;
@@ -33,26 +34,27 @@ namespace Controlzmo.Systems.Lights
         private readonly JetBridgeSender sender;
 
         public string GetId() => "lightsStrobe";
-        public SIMCONNECT_PERIOD GetInitialRequestPeriod() => SIMCONNECT_PERIOD.SECOND;
+        public SIMCONNECT_PERIOD GetInitialRequestPeriod() => SIMCONNECT_PERIOD.VISUAL_FRAME;
 
         public override void Process(ExtendedSimConnect sc, StrobeLightData data)
         {
+            bool? value;
             if (sc.IsFenix)
-                data.standardSwitch = data.fenix == 2 ? 1 : 0;
+                value = data.fenix == 2;
             else if (sc.IsIniBuilds)
-                data.standardSwitch = data.ini == 0 ? 1: 0;
+                value = data.ini == 0;
             else if (sc.IsAtr)
-                data.standardSwitch = data.atr == 1 ? 1 : 0;
+                value = data.atr == 1;
             else if (sc.IsFBW)
-                data.standardSwitch = data.fbw == 0 ? 1 : 0;
-            else if (data.standardOrOn != 0)
-                data.standardSwitch = 1;
-            hub.Clients.All.SetFromSim(GetId(), data.standardSwitch != 0);
+                value = data.fbw switch { 0 => true, 2 => false, _ => null };
+            else
+                value = data.standardSwitch != 0;
+            hub.Clients.All.SetFromSim(GetId(), value);
         }
 
         public void SetInSim(ExtendedSimConnect simConnect, bool isOn)
         {
-            if (simConnect.IsA380X)
+            if (simConnect.IsA380X || simConnect.IsA32NX)
                 sender.Execute(simConnect, $"{(isOn ? 0 : 2)} (>B:LIGHTING_STROBE_0_SET)");
             else if (simConnect.IsFBW)
             {

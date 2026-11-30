@@ -58,11 +58,11 @@ namespace Controlzmo.Systems.Lights
             else if (sc.IsA339)
                 subValues = [data.a339 == 1];
             else if (sc.IsFBW)
-                subValues = [data.fbw787Left != 0, data.fbw787Right != 0];
+                subValues = new int[] { data.fbw787Left, data.fbw787Right }.Select(FromIniFbwSwitch);
             else if (sc.IsB78x)
                 subValues = [data.fbw787Left != 0, data.fbw787Right != 0, data.b789Centre != 0];
             else if (sc.IsIni321 || sc.IsIni320)
-                subValues = new int[] { data.iniLeft, data.iniRight }.Select(FromIniSwitch);
+                subValues = new int[] { data.iniLeft, data.iniRight }.Select(FromIniFbwSwitch);
             else if (sc.IsIniBuilds)
                 subValues = [data.ini != 0];
             else if (sc.IsAtr)
@@ -73,7 +73,7 @@ namespace Controlzmo.Systems.Lights
         }
 
         private static bool? FromFenixSwitch(int raw) => raw switch { 0 => (bool?) false, 2 => true, _ => null };
-        private static bool? FromIniSwitch(int raw) => raw switch { 2 => (bool?) false, 0 => true, _ => null };
+        private static bool? FromIniFbwSwitch(int raw) => raw switch { 2 => (bool?) false, 0 => true, _ => null };
 
         public void SetInSim(ExtendedSimConnect simConnect, bool isOn)
         {
