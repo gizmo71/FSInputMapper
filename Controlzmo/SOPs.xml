@@ -27,17 +27,21 @@
 		<Text type="A(?:319|320|20N|321|21N)">Wind limits (knots): tail 15, cross 38</Text>
 		<Text type="A339">Wind limits (knots): tail 10, cross 32</Text>
 	</Airline>
-	<Airline callsign="^(?:cathay|air[- ]?(?:china|macau)|shenzhen[- ]air|tibet)$"> <!-- Virtual Air China -->
+	<Airline callsign="^(?:air[- ]?(?:china|macau)|shenzhen[- ]air|tibet)$"> <!-- Virtual Air China; note, Cathay gone to its own airline -->
 		<Text type=".*">Perparation 3m-3h; block time counts</Text>
 		<Text type=".*">30s between starts</Text>
 		<Text type=".*">Must have fuel &ge;800kg on landing</Text>
 		<Text type=".*">Rejected 500fpm</Text>
 	</Airline>
-	<Airline callsign="^(all[- ]nippon|air[ -]peach)$"> <!-- vANA -->
-		<Text type=".*">Air time counts</Text>
-		<Text type=".*">30s between starts; warm up</Text>
-		<Text type=".*">OETA (3m); cool down (1m)</Text>
-		<Text type=".*">Rejected 500fpm; Invalidated 600fpm</Text>
+	<Airline callsign="^(?:cathay)$"> <!-- TODO, add HDA, HKE and so on -->
+		<Text type=".*">Preparation 10-60 minutes, ? time counts</Text>
+		<Text type=".*">Warm up; Cool down</Text>
+		<Text type=".*">Rejected 800fpm</Text>
+	</Airline>
+	<Airline callsign="^(all[- ]nippon|air[ -]peach)$"> <!-- ANAgroup - TODO, add PAL, AJX, HVN, WAJ -->
+		<Text type=".*">Preparation 10-60 minutes, ? time counts</Text>
+		<Text type=".*">Warm up; Cool down</Text>
+		<Text type=".*">Rejected 800fpm</Text>
 	</Airline>
 	<Airline callsign="^(?:speed[- ]?bird|shuttle|griffin)$"> <!-- vBAW -->
 		<Text type=".*">Preparation 20-40 minutes, block time counts</Text>
