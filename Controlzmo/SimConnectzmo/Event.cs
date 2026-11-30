@@ -15,6 +15,11 @@ namespace SimConnectzmo
         public void OnStarted(ExtendedSimConnect simConnect);
     }
 
+    public interface IOnSimConnect
+    {
+        public void OnConnected(ExtendedSimConnect simConnect);
+    }
+
     public interface IOnAircraftLoaded
     {
         public void OnAircraftLoaded(ExtendedSimConnect simConnect);

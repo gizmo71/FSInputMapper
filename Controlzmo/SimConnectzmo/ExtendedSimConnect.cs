@@ -32,6 +32,7 @@ namespace SimConnectzmo
         internal Dictionary<IEvent, EVENT>? eventToEnum;
         private Dictionary<IEventNotification, EVENT>? notificationsToEvent;
         private IEnumerable<IOnSimStarted>? onSimStartedHandlers;
+        private IEnumerable<IOnSimConnect>? onSimConnectHandlers;
         private IEnumerable<IOnSimFrame>? onSimFrameHandlers;
         private IEnumerable<IOnAircraftLoaded> onAircraftLoadedHandlers;
         private InputEvents inputEventsHandler;
@@ -95,6 +96,7 @@ namespace SimConnectzmo
             notificationsToEvent = serviceProvider.GetServices<IEventNotification>()
                 .ToDictionary(en => en, en => eventToEnum[en.GetEvent()]);
 
+            onSimConnectHandlers = serviceProvider.GetServices<IOnSimConnect>();
             onSimStartedHandlers = serviceProvider.GetServices<IOnSimStarted>();
             onSimFrameHandlers = serviceProvider.GetServices<IOnSimFrame>();
             onAircraftLoadedHandlers = serviceProvider.GetServices<IOnAircraftLoaded>();
@@ -116,6 +118,9 @@ namespace SimConnectzmo
             SubscribeToSystemEvent(EVENT.Frame, "frame");
             SubscribeToSystemEvent(EVENT.AircraftLoaded, "AircraftLoaded");
             _logging!.LogInformation($"Requested SimStart subscription {GetLastSentPacketID()}");
+
+            foreach (var handler in onSimConnectHandlers!)
+                handler.OnConnected(this);
 
             TriggerInitialRequests();
         }
