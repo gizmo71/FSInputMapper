@@ -11,44 +11,57 @@ using System;
 namespace Controlzmo.Views
 {
     [Component, RequiredArgsConstructor]
-    public partial class ExperimentalCameraToggle : IButtonCallback<TmFerrariGamepad>
+    public partial class CamerazmoStatus : IOnSimConnect
     {
-        //private readonly CameraState state;
+        private bool _isAcquired;
+        public bool IsAcquired { get => _isAcquired; }
+
+        public void OnConnected(ExtendedSimConnect simConnect)
+        {
+            _isAcquired = false;
+            simConnect.OnRecvCameraStatus += ReceiveCameraStatus;
+            simConnect.SubscribeToCameraStatusUpdate();
+        }
+
+        private void ReceiveCameraStatus(SimConnect simConnect, SIMCONNECT_RECV_CAMERA_STATUS data)
+        {
+            bool _newState = data.acquiredState == 1 && data.bGameControlled == 0;
+            if (_newState != _isAcquired) {
+                _isAcquired = _newState;
+                simConnect.CameraGet((uint) SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT);
+Console.Error.WriteLine($"Camera API Status: is it? {_isAcquired} - raw data: acqSt {data.acquiredState} gameCont? {data.bGameControlled} dwId {data.dwID} version {data.dwVersion}");
+            }
+        }
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class ExperimentalCameraToggle : IButtonCallback<TmFerrariGamepad>, IOnSimConnect
+    {
         private readonly IHubContext<ControlzmoHub, IControlzmoHub> hub;
-        private bool isCallbackDefined;
+        private readonly CamerazmoStatus status;
+
+        public void OnConnected(ExtendedSimConnect simConnect)
+        {
+#pragma warning disable CS0162 // Unreachable code detected
+            if (false) simConnect.OnRecvCameraDefinitionList += ReceiveCameraDefinitions;
+#pragma warning restore CS0162 // Unreachable code detected
+            simConnect.OnRecvCameraData += ReceiveCameraData;
+        }
 
         public int GetButton() => TmFerrariGamepad.BUTTON_LEFT_STICK;
         // This locks out all other camera control by default.
         public void OnPress(ExtendedSimConnect simConnect) {
-            if (!isCallbackDefined)
-            {
-#pragma warning disable CS0162 // Unreachable code detected
-                if (false) simConnect.OnRecvCameraDefinitionList += ReceiveCameraDefinitions;
-#pragma warning restore CS0162 // Unreachable code detected
-                simConnect.OnRecvCameraStatus += ReceiveCameraStatus;
-                simConnect.OnRecvCameraData += ReceiveCameraData;
-                simConnect.SubscribeToCameraStatusUpdate();
-                isCallbackDefined = true;
-            }
-
-            simConnect.CameraAcquire("Controlzmo");
-        }
-
-        public void OnRelease(ExtendedSimConnect simConnect) => simConnect.CameraRelease(null);
-
-        private void ReceiveCameraStatus(SimConnect simConnect, SIMCONNECT_RECV_CAMERA_STATUS data)
-        {
-            //... buuuuutttt... which camera?!
-            // Do we have to (attempt to) acquire it first?
-            Console.Error.WriteLine($"Camera API Status: acqSt {data.acquiredState} gameCont? {data.bGameControlled} dwId {data.dwID}");
-            if (data.acquiredState == 1)
-                simConnect.CameraGet((uint) SIMCONNECT_POSITION_REFERENTIAL.EYEPOINT);
+            if (status.IsAcquired)
+                simConnect.CameraRelease(null);
+            else
+                simConnect.CameraAcquire("Controlzmo");
         }
 
         private void ReceiveCameraData(SimConnect sender, SIMCONNECT_RECV_CAMERA_DATA data)
         {
-            hub.Clients.All.SetFromSim("camera", $"x={data.CameraData.Position.x}\ny={data.CameraData.Position.y}\nz={data.CameraData.Position.z}");
+            hub.Clients.All.SetFromSim("camera", $"x={data.CameraData.Position.x}\ny={data.CameraData.Position.y}\nz={data.CameraData.Position.z}\nFOV={data.CameraData.Fov}");
         }
+
 /*These can be used via SimConnect_CameraSetUsingCameraDefinition 1 of 2, size 40988 with 159
         [0/0] Pilot
         [0/1] ClosePilot
@@ -258,35 +271,39 @@ What do we do with camera defintions? 2 of 2, size 10268 with 39
         }
     }
 
-    [Component]
-    public partial class TestDaOutputs : IAxisCallback<T16000mHotas>
+    [Component, RequiredArgsConstructor]
+    public partial class TestCameraFov : IAxisCallback<T16000mHotas>
     {
+        private readonly CamerazmoStatus status;
+
         public int GetAxis() => T16000mHotas.AXIS_WHEEL;
 
         public void OnChange(ExtendedSimConnect simConnect, double old, double @new)
         {
+            if (!status.IsAcquired) return;
 Console.WriteLine($"**--** @new {@new - 0.5}");
             SIMCONNECT_DATA_CAMERA data = new SIMCONNECT_DATA_CAMERA {
-                PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.EYEPOINT,
-              /*PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT, //_DATUM -- both seem the same for the Fenix
-                PositionReferentialObjectId = (uint)SimConnect.SIMCONNECT_OBJECT_ID_USER,*/
+                //PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.EYEPOINT,
+                /*PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT, //_DATUM -- both seem the same for the Fenix
+                  PositionReferentialObjectId = (uint)SimConnect.SIMCONNECT_OBJECT_ID_USER,*/
                 // Other referentials: SIMOBJECT, SIMOBJECT_DATUM, WORLD (lat-lon-alt specified where?)
                 // Distances are expressed in metres
                 // x is left/right, with + being left(!)
                 // y is up/down, with + being up
                 // z is fore/aft with + being fore
                 // Note that the eyepoint in the Fenix is actually where the pilot's bum sits, and in the A330 it's in the cabin!
-                Position = new SIMCONNECT_DATA_XYZ { x = 0.0, y = 0.0, z = 15.0 * (@new - 0.5) },
+                //Position = new SIMCONNECT_DATA_XYZ { x = 0.0, y = 0.0, z = 15.0 * (@new - 0.5) },
                 // Other things we could set:
                 //SIMCONNECT_DATA_XYZ TargetedPos // "TARGETED"
                 //SIMCONNECT_DATA_PBH Pbh // "ROTATION" pitch/bank/heading - only one of this and "TARGETED" can be set at a time
                 //SIMCONNECT_POSITION_REFERENTIAL RotationReferential
                 //uint RotationReferentialObjectId
-                // double Fov
+                Fov = @new
             };
 // Data mask values: NONE (not useful!), POSITION, ROTATION, TARGETED, FOV; REFERENTIAL is not supplied and is probably implied
-            SIMCONNECT_CAMERA_DATA_MASK mask = SIMCONNECT_CAMERA_DATA_MASK.POSITION;
+            SIMCONNECT_CAMERA_DATA_MASK mask = SIMCONNECT_CAMERA_DATA_MASK.FOV;
             simConnect.CameraSet(data, (uint)mask);
+simConnect.CameraGet((uint) SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT);
         }
     }
 }
