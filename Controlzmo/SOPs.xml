@@ -33,7 +33,7 @@
 		<Text type=".*">Must have fuel &ge;800kg on landing</Text>
 		<Text type=".*">Rejected 500fpm</Text>
 	</Airline>
-	<Airline callsign="^(?:cathay)$"> <!-- TODO, add HDA, HKE and so on -->
+	<Airline callsign="^(?:cathay|air hong ?kong|hong ?kong ?shuttle|dragon)$">
 		<Text type=".*">Preparation 10-60 minutes, ? time counts</Text>
 		<Text type=".*">Warm up; Cool down</Text>
 		<Text type=".*">Rejected 800fpm</Text>
