@@ -38,7 +38,7 @@
 		<Text type=".*">Warm up; Cool down</Text>
 		<Text type=".*">Rejected 800fpm</Text>
 	</Airline>
-	<Airline callsign="^(all[- ]nippon|air[ -]peach|viet ?nam airlines|philippine|air japan|wing asia)$"> <!-- ANAgroup -->
+	<Airline callsign="^(all[- ]nippon|air[ -]peach|viet ?nam airlines|philippine|air ?phil|air japan|wing asia)$"> <!-- ANAgroup -->
 		<Text type=".*">Preparation 10-60 minutes, block time counts</Text>
 		<Text type=".*">Warm up; Cool down</Text>
 		<Text type=".*">Rejected 800fpm</Text>
