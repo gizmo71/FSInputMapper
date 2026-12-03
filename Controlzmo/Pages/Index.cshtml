@@ -249,10 +249,12 @@ F5/F6 remove/insert (before current) waypoint
             <textarea cols="34" rows="5" id="metar"></textarea><br />
         </div>
         <div style="float: right;">
-            <b><label for="serialInbound">Serial Inbound</label></b>
+            <!-- b><label for="serialInbound">Serial Inbound</label></!--b>
             <input id="serialInbound" maxlength="30" class="sendText" size="20" />
             <b><label for="serialOutbound">Serial Outbound</label></b>
-            <input id="serialOutbound" maxlength="30" class="sendText" size="20" />
+            <input id="serialInbound" maxlength="30" class="sendText" size="20" /-->
+            <b><label for="useCameraDef">Use Camera Definition</label></b>
+            <input id="useCameraDef" maxlength="30" class="sendText" size="20" />
         </div>
         <input type="button" id="doNotSleep" value="Do Not Sleep" onClick="new NoSleep().enable()" />
         <input type="button" id="reconnect" value="Reconnect" onClick="reconnect()" />
