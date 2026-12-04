@@ -27,6 +27,14 @@
 		<Text type="A(?:319|320|20N|321|21N)">Wind limits (knots): tail 15, cross 38</Text>
 		<Text type="A339">Wind limits (knots): tail 10, cross 32</Text>
 	</Airline>
+	<Airline callsign="^(?:bee[- ]?line)$"> <!-- vBrussels -->
+		<Text type=".*">Preparation 20-120 minutes, ? time counts</Text>
+		<Text type="A333">5s between starts</Text>
+		<Text type="A319|A320|A20N">10s between starts</Text>
+		<Text type=".*">Review 500fpm; invalidated 750fpm</Text>
+		<Text type=".*">Must have fuel &ge;1500kg on landing</Text>
+		<Text type=".*">OETA (#1, 1m)</Text>
+	</Airline>
 	<Airline callsign="^(?:air[- ]?(?:china|macau)|shenzhen[- ]air|tibet)$"> <!-- Virtual Air China; note, Cathay gone to its own airline -->
 		<Text type=".*">Perparation 3m-3h; block time counts</Text>
 		<Text type=".*">30s between starts</Text>
