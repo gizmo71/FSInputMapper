@@ -13,14 +13,20 @@ namespace Controlzmo.Views
     [Component, RequiredArgsConstructor]
     public partial class CamerazmoStatus : IOnSimConnect
     {
+        private readonly IHubContext<ControlzmoHub, IControlzmoHub> hub;
+
         private bool _isAcquired;
         public bool IsAcquired { get => _isAcquired; }
+
+        private SIMCONNECT_DATA_CAMERA _currentData;
+        public SIMCONNECT_DATA_CAMERA CurrentData { get => _currentData; }
 
         public void OnConnected(ExtendedSimConnect simConnect)
         {
             _isAcquired = false;
             simConnect.OnRecvCameraStatus += ReceiveCameraStatus;
             simConnect.SubscribeToCameraStatusUpdate();
+            simConnect.OnRecvCameraData += ReceiveCameraData;
         }
 
         private void ReceiveCameraStatus(SimConnect simConnect, SIMCONNECT_RECV_CAMERA_STATUS data)
@@ -28,52 +34,57 @@ namespace Controlzmo.Views
             bool _newState = data.acquiredState == 1 && data.bGameControlled == 0;
             if (_newState != _isAcquired) {
                 _isAcquired = _newState;
-                simConnect.CameraGet((uint) SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT);
+                RefreshCameraData(simConnect);
 Console.Error.WriteLine($"Camera API Status: is it? {_isAcquired} - raw data: acqSt {data.acquiredState} gameCont? {data.bGameControlled} dwId {data.dwID} version {data.dwVersion}");
             }
+        }
+
+        internal void RefreshCameraData(SimConnect simConnect) => simConnect.CameraGet((uint) SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT);
+
+        private void ReceiveCameraData(SimConnect sender, SIMCONNECT_RECV_CAMERA_DATA data) => LogAndStoreData(data.CameraData);
+
+        private void LogAndStoreData(SIMCONNECT_DATA_CAMERA newData)
+        {
+            _currentData = newData;
+            hub.Clients.All.SetFromSim("camera", String.Join("\n", [
+                $"posRef={_currentData.PositionReferential} on {_currentData.PositionReferentialObjectId}; FOV={_currentData.Fov:F2}",
+                $"right={_currentData.Position.x:F3}m up={_currentData.Position.y:F3}m fore={_currentData.Position.z:F3}m",
+                $"rotRef={_currentData.RotationReferential} on {_currentData.RotationReferentialObjectId}",
+                $"pitchDown={_currentData.Pbh.Pitch:F3}, yawRight={_currentData.Pbh.Bank:F3}, rollLeft={_currentData.Pbh.Heading:F3}",
+                // Rarely used?
+                $"tRight={_currentData.TargetedPos.x:F2}m, tUp={_currentData.TargetedPos.y:F2}m tFore={_currentData.TargetedPos.z:F2}m",
+            ]));
+        }
+
+        internal void SetData(SimConnect simConnect, SIMCONNECT_DATA_CAMERA newData, uint mask)
+        {
+            LogAndStoreData(newData);
+            simConnect.CameraSet(newData, mask);
         }
     }
 
     [Component, RequiredArgsConstructor]
-    public partial class ExperimentalCameraToggle : IButtonCallback<TmFerrariGamepad>, IOnSimConnect, IOnAircraftLoaded
+    public partial class ExperimentalCameraToggle : AbstractButtonShortLongPress<TmFerrariGamepad>, IOnSimConnect
     {
-        private readonly IHubContext<ControlzmoHub, IControlzmoHub> hub;
         private readonly CamerazmoStatus status;
 
-        public void OnConnected(ExtendedSimConnect simConnect)
-        {
-            simConnect.OnRecvCameraDefinitionList += ReceiveCameraDefinitions;
-            simConnect.OnRecvCameraData += ReceiveCameraData;
-        }
-
-        public void OnAircraftLoaded(ExtendedSimConnect simConnect) => simConnect.EnumerateCameraDefinitions();
-
-        public int GetButton() => TmFerrariGamepad.BUTTON_LEFT_STICK;
-
+        public void OnConnected(ExtendedSimConnect simConnect) => simConnect.OnRecvCameraDefinitionList += ReceiveCameraDefinitions;
+        public override int GetButton() => TmFerrariGamepad.BUTTON_LEFT_STICK;
         // This locks out all other camera control by default.
-        public void OnPress(ExtendedSimConnect simConnect) {
+        public override void OnLongPress(ExtendedSimConnect simConnect) => simConnect.EnumerateCameraDefinitions();
+
+        public override void OnShortPress(ExtendedSimConnect simConnect)
+        {
             if (status.IsAcquired)
                 simConnect.CameraRelease(null);
             else
+                // Despite the docs claiming that this is an exclusive lock, quick view "keys" still change the view!
                 simConnect.CameraAcquire("Controlzmo");
-            simConnect.CameraGet((uint)SIMCONNECT_POSITION_REFERENTIAL.EYEPOINT);
-        }
-
-        private void ReceiveCameraData(SimConnect sender, SIMCONNECT_RECV_CAMERA_DATA data)
-        {
-            hub.Clients.All.SetFromSim("camera", String.Join("\n", [
-                $"posRef={data.CameraData.PositionReferential} on {data.CameraData.PositionReferentialObjectId}; FOV={data.CameraData.Fov:F2}",
-                $"right={data.CameraData.Position.x:F3}m up={data.CameraData.Position.y:F3}m fore={data.CameraData.Position.z:F3}m",
-                $"rotRef={data.CameraData.RotationReferential} on {data.CameraData.RotationReferentialObjectId}",
-                $"pitchDown={data.CameraData.Pbh.Pitch:F3}, yawRight={data.CameraData.Pbh.Bank:F3}, rollLeft={data.CameraData.Pbh.Heading:F3}",
-                // Rarely used?
-                $"tRight={data.CameraData.TargetedPos.x:F2}m, tUp={data.CameraData.TargetedPos.y:F2}m tFore={data.CameraData.TargetedPos.z:F2}m",
-            ]));
         }
 
         private void ReceiveCameraDefinitions(SimConnect sc, SIMCONNECT_RECV_CAMERA_DEFINITION_LIST data)
         {
-            Console.Error.WriteLine($"What do we do with camera defintions? {data.dwEntryNumber + 1} of {data.dwOutOf}, size {data.dwSize} with {data.dwArraySize}");
+Console.Error.WriteLine($"What do we do with camera defintions? {data.dwEntryNumber + 1} of {data.dwOutOf}, size {data.dwSize} with {data.dwArraySize}");
             for (int i = 0; i < data.dwArraySize; ++i) {
                 Console.Error.WriteLine($"\t[{data.dwEntryNumber}/{i}] {((SIMCONNECT_CAMERA_DEFINITION_ITEM)data.rgData[i]).Str}");
             }
@@ -81,23 +92,120 @@ Console.Error.WriteLine($"Camera API Status: is it? {_isAcquired} - raw data: ac
     }
 
     [Component, RequiredArgsConstructor]
-    public partial class SetCameraUsingDefinition : ISettable<string>, IOnSimFrame
+    public partial class ApplyCameraControlInputs
+    {
+        private readonly CamerazmoStatus status;
+
+        internal float pitchControl;
+        internal float yawControl;
+        internal float aftForeControl;
+        internal float leftRightControl;
+
+        internal float Normalise(double value) => value < 0.48 || value > 0.52 ? (float)value * 2.0f - 1.0f : 0.0f;
+
+        internal bool ApplyIfRequired(ExtendedSimConnect simConnect)
+        {
+            var data = status.CurrentData;
+            uint mask = (uint)SIMCONNECT_CAMERA_DATA_MASK.NONE;
+Console.WriteLine($"pitch {pitchControl} yaw {yawControl} aft-fore {aftForeControl} l-r {leftRightControl}");
+//TODO: apply some sort of limits to how far away from the 0 points on each axis we're willing to go
+            if (aftForeControl != 0.0)
+            {
+                data.Position.z -= aftForeControl;
+                mask |= (uint)SIMCONNECT_CAMERA_DATA_MASK.POSITION;
+            }
+            if (leftRightControl != 0.0)
+            {
+                data.Position.x -= leftRightControl;
+                mask |= (uint)SIMCONNECT_CAMERA_DATA_MASK.POSITION;
+            }
+
+            if (yawControl != 0.0)
+            {
+                data.Pbh.Heading = (data.Pbh.Heading + 180 + yawControl) % 360 - 180;
+                mask |= (uint)SIMCONNECT_CAMERA_DATA_MASK.ROTATION;
+            }
+            if (pitchControl != 0.0)
+            {
+                data.Pbh.Pitch = (data.Pbh.Pitch + 90 + pitchControl) % 180 - 90;
+                mask |= (uint)SIMCONNECT_CAMERA_DATA_MASK.ROTATION;
+            }
+
+            if (mask == (uint)SIMCONNECT_CAMERA_DATA_MASK.NONE)
+                return false;
+
+Console.WriteLine($"set mask {mask}");
+            status.SetData(simConnect, data, mask);
+            return true;
+        }
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class CameraController : IOnSimFrame
+    {
+        private readonly CamerazmoStatus status;
+        private readonly ApplyCameraControlInputs inputs;
+
+        private int framesBeforeRefresh = 0;
+
+        public void OnFrame(ExtendedSimConnect simConnect, SIMCONNECT_RECV_EVENT_FRAME @event)
+        {
+            if (status.IsAcquired && inputs.ApplyIfRequired(simConnect))
+                framesBeforeRefresh = 30;
+            else if (framesBeforeRefresh > 0)
+                --framesBeforeRefresh;
+            else
+            {
+                status.RefreshCameraData(simConnect);
+                framesBeforeRefresh = 10;
+            }
+        }
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class SetCameraUsingDefinition : ISettable<string>
     {
         public string GetId() => "useCameraDef";
+        private readonly CamerazmoStatus status;
 
         public void SetInSim(ExtendedSimConnect simConnect, string? value)
         {
             if (value != null)
                 simConnect.CameraSetUsingCameraDefinition(value);
+            status.RefreshCameraData(simConnect);
         }
+    }
 
-        private int framesToWait = 0;
-        public void OnFrame(ExtendedSimConnect simConnect, SIMCONNECT_RECV_EVENT_FRAME data)
-        {
-            if (framesToWait-- > 0) return;
-            framesToWait = 15;
-            simConnect.CameraGet((uint)SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT_DATUM);
-        }
+    [Component, RequiredArgsConstructor]
+    public partial class CameraPitchControl : IAxisCallback<TmFerrariGamepad>
+    {
+        private readonly ApplyCameraControlInputs inputs;
+        public int GetAxis() => TmFerrariGamepad.AXIS_LEFT_STICK_PITCH;
+        public void OnChange(ExtendedSimConnect simConnect, double old, double @new) => inputs.pitchControl = inputs.Normalise(@new);
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class CameraYawControl : IAxisCallback<TmFerrariGamepad>
+    {
+        private readonly ApplyCameraControlInputs inputs;
+        public int GetAxis() => TmFerrariGamepad.AXIS_LEFT_STICK_ROLL;
+        public void OnChange(ExtendedSimConnect simConnect, double old, double @new) => inputs.yawControl = inputs.Normalise(@new);
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class CameraSlewZControl : IAxisCallback<TmFerrariGamepad>
+    {
+        private readonly ApplyCameraControlInputs inputs;
+        public int GetAxis() => TmFerrariGamepad.AXIS_RIGHT_STICK_PITCH;
+        public void OnChange(ExtendedSimConnect simConnect, double old, double @new) => inputs.aftForeControl = inputs.Normalise(@new);
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class CameraSlewXControl : IAxisCallback<TmFerrariGamepad>
+    {
+        private readonly ApplyCameraControlInputs inputs;
+        public int GetAxis() => TmFerrariGamepad.AXIS_RIGHT_STICK_ROLL;
+        public void OnChange(ExtendedSimConnect simConnect, double old, double @new) => inputs.leftRightControl = inputs.Normalise(@new);
     }
 
     [Component, RequiredArgsConstructor]
@@ -113,8 +221,8 @@ Console.Error.WriteLine($"Camera API Status: is it? {_isAcquired} - raw data: ac
 Console.WriteLine($"**--** @new {@new}");
             SIMCONNECT_DATA_CAMERA data = new SIMCONNECT_DATA_CAMERA {
                 //PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.EYEPOINT,
-                /*PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT, //_DATUM -- both seem the same for the Fenix
-                  PositionReferentialObjectId = (uint)SimConnect.SIMCONNECT_OBJECT_ID_USER,*/
+                PositionReferential = SIMCONNECT_POSITION_REFERENTIAL.SIMOBJECT_DATUM, // -- both SIMOBJECT and _CDATUM seem the same for the Fenix
+                PositionReferentialObjectId = (uint)SimConnect.SIMCONNECT_OBJECT_ID_USER,
                 // Other referentials: SIMOBJECT, SIMOBJECT_DATUM, WORLD (lat-lon-alt specified where?)
                 // Distances are expressed in metres
                 // x is left/right, with + being left(!)
@@ -125,9 +233,12 @@ Console.WriteLine($"**--** @new {@new}");
                 // Other things we could set:
                 //SIMCONNECT_DATA_XYZ TargetedPos // "TARGETED"
                 //SIMCONNECT_DATA_PBH Pbh // "ROTATION" pitch/bank/heading - only one of this and "TARGETED" can be set at a time
+                // Heading is 0 for front to -180/180 behind
+                // Pitch is 0 for level, +90 straight down, -90 straight up
+                // Roll is 0 for level, +180 eyepoint right (world left) until inverted, -180 eyepoint left (world right) until inverted
                 //SIMCONNECT_POSITION_REFERENTIAL RotationReferential
                 //uint RotationReferentialObjectId
-                Fov = @new + 0.5 // 1 is "normal", at least for the Pilot view, 0.01 is zoomed in to max, 2.01 is zoomed out to max
+                Fov = (@new + 0.5) * 2 // 1 is "normal", at least for the Pilot view, 0.01 is zoomed in to max, 2.01 is zoomed out to max
             };
 // Data mask values: NONE (not useful!), POSITION, ROTATION, TARGETED, FOV; REFERENTIAL is not supplied and is probably implied
             SIMCONNECT_CAMERA_DATA_MASK mask = SIMCONNECT_CAMERA_DATA_MASK.FOV;
