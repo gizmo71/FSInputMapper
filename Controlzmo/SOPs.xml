@@ -27,7 +27,7 @@
 		<Text type="A(?:319|320|20N|321|21N)">Wind limits (knots): tail 15, cross 38</Text>
 		<Text type="A339">Wind limits (knots): tail 10, cross 32</Text>
 	</Airline>
-	<Airline callsign="^(?:bee[- ]?line)$"> <!-- vBrussels -->
+	<Airline callsign="^(?:b(?:ee)?[- ]?line)$"> <!-- vBrussels -->
 		<Text type=".*">Preparation 20-120 minutes, ? time counts</Text>
 		<Text type="A333">5s between starts</Text>
 		<Text type="A319|A320|A20N">10s between starts</Text>
