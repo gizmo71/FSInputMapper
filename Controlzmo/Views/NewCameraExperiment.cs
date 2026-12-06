@@ -94,6 +94,118 @@ Console.Error.WriteLine($"What do we do with camera defintions? {data.dwEntryNum
     [Component, RequiredArgsConstructor]
     public partial class ApplyCameraControlInputs
     {
+/*MSFS uses a left-handed coordinate system:
+• +X: Right
+• +Y: Up
+• +Z: Forward
+• Rotations (PBH): Pitch (theta, nose down is positive), Bank/Roll (phi, right wing down is positive), Heading/Yaw (psi, clockwise/right is positive), in radians (or degrees depending on the specific SDK struct—verify against your SDK header).
+To avoid gimbal lock during full 6-DOF flight (including loops and barrel rolls), store your camera's orientation as a System.Numerics.Quaternion, integrate local angular velocities into it, and only convert to PBH at the very end when sending data to SimConnect.
+
+6-DOF Integration Algorithm
+
+csharp
+using System;
+using System.Numerics;
+
+public class Camera6DofController
+{
+    // Position in meters (relative to Aircraft Datum or local tangent plane)
+    public Vector3 Position { get; set; } = new Vector3(0, 1.5f, -10f);
+    
+    // Orientation stored as a Quaternion to allow unrestricted 6-DOF rotation
+    public Quaternion Orientation { get; set; } = Quaternion.Identity;
+    
+    public float Fov { get; set; } = 0.8f; // Radians (~45 deg)
+
+    /// <summary>
+    /// Updates camera position and rotation relative to its current view direction.
+    /// </summary>
+    /// <param name="localMove">X = Strafe Right/Left, Y = Heave Up/Down, Z = Surge Forward/Back (-1 to 1)</param>
+    /// <param name="localRotate">X = Pitch, Y = Yaw, Z = Roll (-1 to 1)</param>
+    /// <param name="moveSpeed">Meters per second</param>
+    /// <param name="rotSpeed">Radians per second</param>
+    /// <param name="dt">Delta time in seconds</param>
+    public void Update(Vector3 localMove, Vector3 localRotate, float moveSpeed, float rotSpeed, float dt)
+    {
+        // 1. Apply local rotations (Pitch around local X, Yaw around local Y, Roll around local Z)
+        // Order: Yaw -> Pitch -> Roll for natural flight feel
+        Quaternion qYaw   = Quaternion.CreateFromAxisAngle(Vector3.UnitY, localRotate.Y * rotSpeed * dt);
+        Quaternion qPitch = Quaternion.CreateFromAxisAngle(Vector3.UnitX, localRotate.X * rotSpeed * dt);
+        Quaternion qRoll  = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, localRotate.Z * rotSpeed * dt);
+
+        // Post-multiply to rotate around the camera's OWN local axes
+        Orientation = Quaternion.Normalize(Orientation * qYaw * qPitch * qRoll);
+
+        // 2. Transform local movement vector into the parent coordinate frame
+        if (localMove.LengthSquared() > 0.0001f)
+        {
+            if (localMove.LengthSquared() > 1f)
+                localMove = Vector3.Normalize(localMove);
+
+            // Rotates local (Right, Up, Forward) by camera orientation
+            Vector3 worldDelta = Vector3.Transform(localMove, Orientation);
+            Position += worldDelta * moveSpeed * dt;
+        }
+    }
+
+    /// <summary>
+    /// Extracts Pitch, Bank, and Heading (in radians) from the Quaternion for SimConnect.
+    /// </summary>
+    public Vector3 GetPbhRadians()
+    {
+        // Extract forward and up vectors in MSFS left-handed space (+X Right, +Y Up, +Z Forward)
+        Vector3 forward = Vector3.Transform(Vector3.UnitZ, Orientation);
+        Vector3 up      = Vector3.Transform(Vector3.UnitY, Orientation);
+        Vector3 right   = Vector3.Transform(Vector3.UnitX, Orientation);
+
+        // Heading (Yaw around Y)
+        float heading = MathF.Atan2(forward.X, forward.Z);
+
+        // Pitch (Angle from horizontal plane; positive = nose down in MSFS)
+        float horizontalDist = MathF.Sqrt(forward.X * forward.X + forward.Z * forward.Z);
+        float pitch = MathF.Atan2(-forward.Y, horizontalDist);
+
+        // Bank (Roll around forward axis)
+        Vector3 worldUp = Vector3.UnitY;
+        Vector3 flatRight = Vector3.Normalize(Vector3.Cross(worldUp, forward));
+        Vector3 flatUp = Vector3.Cross(forward, flatRight);
+        float bank = MathF.Atan2(Vector3.Dot(right, flatUp), Vector3.Dot(right, flatRight));
+
+        return new Vector3(pitch, bank, heading);
+    }
+}
+
+// Then in the update loop, do something like:
+    float dt = 1.0f / data.fFrameRate;
+    
+    // Read your input axes (e.g., WASD + QE + Mouse/Controller)
+    Vector3 moveInput = ReadTranslationInput(); // (-1..1 for X, Y, Z)
+    Vector3 rotInput  = ReadRotationInput();    // (-1..1 for Pitch, Yaw, Roll)
+
+    _cameraController.Update(moveInput, rotInput, moveSpeed: 10.0f, rotSpeed: 1.5f, dt);
+    Vector3 pbh = _cameraController.GetPbhRadians();
+
+    SIMCONNECT_DATA_CAMERA camData = new SIMCONNECT_DATA_CAMERA
+    {
+        // AIRCRAFT moves relative to the user plane's datum (in meters)
+        // Use WORLD for global coordinates (Lat/Lon/Ellipsoid Alt)
+        Referential = (uint)SIMCONNECT_POSITION_REFERENTIAL.AIRCRAFT,
+        
+        Pos = new SIMCONNECT_DATA_XYZ
+        {
+            x = _cameraController.Position.X,
+            y = _cameraController.Position.Y,
+            z = _cameraController.Position.Z
+        },
+        Pbh = new SIMCONNECT_DATA_PBH
+        {
+            Pitch   = pbh.X,
+            Bank    = pbh.Y,
+            Heading = pbh.Z
+        },
+        Fov = _cameraController.Fov
+    };
+Use AI code with caution!*/
         private readonly CamerazmoStatus status;
 
         internal float pitchControl;
