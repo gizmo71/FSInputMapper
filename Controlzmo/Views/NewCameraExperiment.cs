@@ -100,14 +100,17 @@ Console.Error.WriteLine($"What do we do with camera defintions? {data.dwEntryNum
         internal float yawControl;
         internal float aftForeControl;
         internal float leftRightControl;
+        internal float upDownControl;
+        internal bool isResetRequired;
 
         internal float Normalise(double value) => value < 0.48 || value > 0.52 ? (float)value * 2.0f - 1.0f : 0.0f;
 
         internal bool ApplyIfRequired(ExtendedSimConnect simConnect)
         {
+// One of the things that's confusing us is that we're moving in relation to the datum, not where the camera is currently pointing...
             var data = status.CurrentData;
             uint mask = (uint)SIMCONNECT_CAMERA_DATA_MASK.NONE;
-Console.WriteLine($"pitch {pitchControl} yaw {yawControl} aft-fore {aftForeControl} l-r {leftRightControl}");
+Console.WriteLine($"pitch {pitchControl} yaw {yawControl} aft-fore {aftForeControl} l-r {leftRightControl} u-p {upDownControl}");
 //TODO: apply some sort of limits to how far away from the 0 points on each axis we're willing to go
             if (aftForeControl != 0.0)
             {
@@ -117,6 +120,11 @@ Console.WriteLine($"pitch {pitchControl} yaw {yawControl} aft-fore {aftForeContr
             if (leftRightControl != 0.0)
             {
                 data.Position.x -= leftRightControl;
+                mask |= (uint)SIMCONNECT_CAMERA_DATA_MASK.POSITION;
+            }
+            if (upDownControl != 0.0)
+            {
+                data.Position.y -= upDownControl;
                 mask |= (uint)SIMCONNECT_CAMERA_DATA_MASK.POSITION;
             }
 
@@ -129,6 +137,14 @@ Console.WriteLine($"pitch {pitchControl} yaw {yawControl} aft-fore {aftForeContr
             {
                 data.Pbh.Pitch = (data.Pbh.Pitch + 90 + pitchControl) % 180 - 90;
                 mask |= (uint)SIMCONNECT_CAMERA_DATA_MASK.ROTATION;
+            }
+
+            if (isResetRequired)
+            {
+                mask = (uint)SIMCONNECT_CAMERA_DATA_MASK.POSITION | (uint)SIMCONNECT_CAMERA_DATA_MASK.ROTATION;
+                data.Position.x = data.Position.y = data.Position.z = 0;
+                data.Pbh.Pitch = data.Pbh.Bank = data.Pbh.Heading = 0;
+                isResetRequired = false;
             }
 
             if (mask == (uint)SIMCONNECT_CAMERA_DATA_MASK.NONE)
@@ -174,6 +190,22 @@ Console.WriteLine($"set mask {mask}");
                 simConnect.CameraSetUsingCameraDefinition(value);
             status.RefreshCameraData(simConnect);
         }
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class CameraResetControl : IButtonCallback<T16000mHotas>
+    {
+        private readonly ApplyCameraControlInputs inputs;
+        public int GetButton() => T16000mHotas.BUTTON_MINISTICK;
+        public void OnRelease(ExtendedSimConnect _) => inputs.isResetRequired = true;
+    }
+
+    [Component, RequiredArgsConstructor]
+    public partial class CameraHeightControl : IAxisCallback<T16000mHotas>
+    {
+        private readonly ApplyCameraControlInputs inputs;
+        public int GetAxis() => T16000mHotas.AXIS_MINISTICK_VERTICAL;
+        public void OnChange(ExtendedSimConnect simConnect, double old, double @new) => inputs.upDownControl = inputs.Normalise(@new);
     }
 
     [Component, RequiredArgsConstructor]
