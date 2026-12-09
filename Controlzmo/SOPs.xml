@@ -177,7 +177,7 @@
 		<Text type=".*">Warm up; cool down</Text>
 		<Text type=".*">Rejected 800fpm or 3G</Text>
 	</Airline>
-	<Airline callsign="^(orange liner)$"> <!-- JAL; TODO, add all the others... -->
+	<Airline callsign="^(japan air|commuter|orange liner)$"> <!-- vJAL -->
 		<Text type=".*">Preparation 10-90 minutes, ? time counts</Text>
 		<Text type=".*">1m between starts; warm up; cool down</Text>
 		<Text type=".*">&udarr;Taxi speed limit (60s grace)</Text>
