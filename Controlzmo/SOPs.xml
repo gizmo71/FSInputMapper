@@ -27,6 +27,20 @@
 		<Text type="A(?:319|320|20N|321|21N)">Wind limits (knots): tail 15, cross 38</Text>
 		<Text type="A339">Wind limits (knots): tail 10, cross 32</Text>
 	</Airline>
+
+	<Airline callsign="^austrian$">
+		<!-- only done for Airbus A320ceo family - add others as required -->
+		<Text type=".*">Preparation 15-120 minutes, ? time counts</Text>
+		<Text type=".*">&uarr;Departure within &pm;15m</Text>
+<!-- There's a flight length limitation too -->
+		<Text type=".*">35s between starts; warm up; OETD (4m)</Text>
+		<Text type=".*">&darr;Taxi speed limit (5s grace)</Text>
+		<Text type=".*">Rejected 600fpm or 2.1G</Text>
+		<Text type=".*">Must have fuel &ge;2T on landing</Text>
+		<Text type=".*">Cool down; OETA (4m)</Text>
+		<Text type=".*">Multiple flight bonus</Text>
+	</Airline>
+
 	<Airline callsign="^(?:b(?:ee)?[- ]?line)$"> <!-- vBrussels -->
 		<Text type=".*">Preparation 20-120 minutes, air time counts</Text>
 		<Text type="A333">5s between starts</Text>
