@@ -207,6 +207,7 @@
 		<Text type=".*">Preparation 15-150 minutes, block time counts</Text>
 		<Text type=".*">&darr;Taxi speed limit (5s grace)</Text>
 		<Text type=".*">Pauses for &gt;5% of flight sent for review</Text>
+		<Text type=".*">Fully stablised from 1000ft AGL</Text>
 		<Text type=".*">Invalidated 600fpm</Text>
 	</Airline>
 	<Airline callsign="^(aerolane|lan[- ].*|paraguaya|tam)$"> <!-- LATAM -->
