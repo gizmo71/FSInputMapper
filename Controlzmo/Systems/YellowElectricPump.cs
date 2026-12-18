@@ -18,6 +18,8 @@ namespace Controlzmo.Systems
         public Int32 isFaultA32nx;
         [SimVar("L:INI_ENG2_YELLOW_ELEC_PUMP_PB", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 isOnIni;
+        [SimVar("L:INI_HYD_ELEC3_OVERRIDE", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 isOnIni343;
         [SimVar("L:I_OH_HYD_YELLOW_ELEC_PUMP_U", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 isFaultFenix;
         [SimVar("L:I_OH_HYD_YELLOW_ELEC_PUMP_L", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
@@ -36,7 +38,8 @@ namespace Controlzmo.Systems
         public override void Process(ExtendedSimConnect simConnect, YellowElectricPumpData data) {
             var isFault = false;
             var isOn = false;
-            if (simConnect.IsIniBuilds) isOn = data.isOnIni == 1;
+            if (simConnect.IsIni343) isOn = data.isOnIni343 == 1;
+            else if (simConnect.IsIniBuilds) isOn = data.isOnIni == 1;
             else if (simConnect.IsFenix) { isOn = data.isOnFenix != 0; isFault = data.isFaultFenix != 0; }
             else if (simConnect.IsA32NX) { isOn = data.isAutoA32nx == 0; isFault = data.isFaultA32nx != 0;}
             string colour = "";
@@ -47,7 +50,10 @@ namespace Controlzmo.Systems
 
         public void SetInSim(ExtendedSimConnect simConnect, bool isPressed) {
             if (simConnect.IsIniBuilds && isPressed)
-                sender.Execute(simConnect, "(L:INI_ENG2_YELLOW_ELEC_PUMP_PB) ! (>L:INI_ENG2_YELLOW_ELEC_PUMP_PB)");
+            {
+                var lvar = simConnect.IsIni343 ? "INI_HYD_ELEC3_OVERRIDE" : "INI_ENG2_YELLOW_ELEC_PUMP_PB";
+                sender.Execute(simConnect, $"(L:{lvar}) ! (>L:{lvar})");
+            }
             else if (simConnect.IsFenix)
                 sender.Execute(simConnect, "(L:S_OH_HYD_YELLOW_ELEC_PUMP) ++ (>L:S_OH_HYD_YELLOW_ELEC_PUMP)");
             else if (simConnect.IsA32NX && isPressed)

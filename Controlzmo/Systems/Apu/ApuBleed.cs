@@ -23,6 +23,8 @@ namespace Controlzmo.Systems.Apu
         public Int32 isApuBleedFaultFenix;
         [SimVar("L:INI_APU_BLEED_BUTTON", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 isApuBleedOnIni;
+        [SimVar("L:INI_AIR_BLEED_APU", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 isApuBleedOnIni343;
         [SimVar("ABSOLUTE TIME", "seconds", SIMCONNECT_DATATYPE.FLOAT64, 3.5f)]
         public Double nowSeconds;
     };
@@ -38,6 +40,7 @@ namespace Controlzmo.Systems.Apu
 
         public override void Process(ExtendedSimConnect simConnect, ApuBleedData data) {
             if (simConnect.IsFenix) { data.isApuBleedOn = data.isApuBleedOnFenix; data.isApuBleedFault = data.isApuBleedFaultFenix; }
+            else if (simConnect.IsIni343) { data.isApuBleedOn = data.isApuBleedOnIni343; data.isApuBleedFault = 0; }
             else if (simConnect.IsIniBuilds) { data.isApuBleedOn = data.isApuBleedOnIni; data.isApuBleedFault = 0; }
             string colour = "black";
             if (data.isApuBleedFault != 0) colour = "red";
@@ -47,7 +50,10 @@ namespace Controlzmo.Systems.Apu
 
         public void SetInSim(ExtendedSimConnect simConnect, object? value) {
             if (simConnect.IsIniBuilds)
-                sender.Execute(simConnect, "(L:INI_APU_BLEED_BUTTON) ! (>L:INI_APU_BLEED_BUTTON)");
+            {
+                var lvar = simConnect.IsIni343 ? "INI_AIR_BLEED_APU" : "INI_APU_BLEED_BUTTON";
+                sender.Execute(simConnect, $"(L:{lvar}) ! (>L:{lvar})");
+            }
             else if (simConnect.IsFenix)
                 sender.Execute(simConnect, "(L:S_OH_PNEUMATIC_APU_BLEED) ! (>L:S_OH_PNEUMATIC_APU_BLEED)");
             else if (simConnect.IsFBW)
