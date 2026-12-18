@@ -27,13 +27,14 @@ namespace Controlzmo.Systems.PilotMonitoring
         public Int32 vrFenix;
         [SimVar("L:N_MISC_PERF_TO_V2", "Knots", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 v2Fenix;
-        /* Don't seem to work, at least not with the A330 or A321LR. :-(
-        [SimVar("L:INI_V1", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
-        public Int32 v1Ini;
-        [SimVar("L:INI_VR", "Knots", SIMCONNECT_DATATYPE.INT32, 0.5f)]
-        public Int32 vrIni;
-        [SimVar("L:INI_V2", "Knots", SIMCONNECT_DATATYPE.INT32, 0.5f)]
-        public Int32 v2Ini;*/
+        // Don't seem to be any equivalents for the A330 or A321LR. :-(
+        // Despite the names, these are what the EFB produces, NOT what's in the FMGS
+        [SimVar("L:FMGS_V1_PERF", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 v1Ini343;
+        [SimVar("L:FMGS_VR_PERF", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 vrIni343;
+        [SimVar("L:FMGS_V2_PERF", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 v2Ini343;
     };
 
     [Component]
@@ -91,6 +92,12 @@ namespace Controlzmo.Systems.PilotMonitoring
                 data.v1 = data.v1Fenix;
                 data.vr = data.vrFenix;
                 data.v2 = data.v2Fenix;
+            }
+            else if (simConnect.IsIni343)
+            {
+                data.v1 = data.v1Ini343;
+                data.vr = data.vrIni343;
+                data.v2 = data.v2Ini343;
             }
 
             if (data.kias < 49) {
