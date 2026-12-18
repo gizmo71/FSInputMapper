@@ -417,6 +417,7 @@ _logging!.LogDebug($"Received {e} for {String.Join(", ", notifications)}: {Conve
         public bool IsIni330 { get => aircraftFile.StartsWith("MICROSOFT-A330\\PRESETS\\INIBUILDS\\A330-"); }
         public bool IsIni337 { get => aircraftFile.Equals("MICROSOFT-BELUGAXL\\PRESETS\\INIBUILDS\\BELUGAXL\\CONFIG"); }
         public bool IsIni343 { get => aircraftFile.StartsWith("INIBUILDS-A340\\PRESETS\\INIBUILDS\\A340-300"); }
+        public bool IsIni350 { get => aircraftFile.StartsWith("A350\\PRESETS\\INIBUILDS\\A350-"); }
         public bool IsIni400M { get => aircraftFile.Equals("A400M\\PRESETS\\INIBUILDS\\A400M_CARGO\\CONFIG"); }
         public bool Is2020Atr42 { get => aircraftFile.StartsWith("MICROSOFT_ATR_42_"); }
         public bool Is2020Atr72 { get => aircraftFile.StartsWith("MICROSOFT_ATR_72_"); }
