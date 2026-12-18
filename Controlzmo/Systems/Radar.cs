@@ -79,6 +79,7 @@ namespace Controlzmo.Systems.Radar
         public override void Process(ExtendedSimConnect simConnect, PredictiveWindshearSysData data)
         {
             if (simConnect.IsFenix) data.pwsSwitch = data.pwsSwitchFenix;
+            else if (simConnect.IsIni343) data.pwsSwitch = data.pwsSwitchIni;
             else if (simConnect.IsIniBuilds) data.pwsSwitch = 1 - data.pwsSwitchIni;
             else if (simConnect.IsAtr) data.pwsSwitch = 0;
             hub.Clients.All.SetFromSim(GetId(), data.pwsSwitch == 1);
@@ -94,7 +95,7 @@ namespace Controlzmo.Systems.Radar
                 return;
             }
             simConnect.SendDataOnSimObject(new PredictiveWindshearSysData() {
-                pwsSwitch = value, pwsSwitchFenix = value, pwsSwitchIni = iniValue });
+                pwsSwitch = value, pwsSwitchFenix = value, pwsSwitchIni = simConnect.IsIni343 ? value : iniValue });
         }
     }
 }
