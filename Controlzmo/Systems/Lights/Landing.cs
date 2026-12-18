@@ -106,10 +106,11 @@ namespace Controlzmo.Systems.Lights
             }
             else if (simConnect.IsIniBuilds)
             {
+                var isA330A340 = simConnect.IsIni330 || simConnect.IsIni343;
                 var landingCode = isOn ? 0u : 2u;
-                if (simConnect.IsIni330) landingCode = 1 - landingCode / 2;
+                if (isA330A340) landingCode = 1 - landingCode / 2;
                 var noseCode = state.IsTaxiOn ? (isOn ? 0u : 1u) : 2u;
-                var mainRpn = simConnect.IsIni330 ? "(>L:INI_LANDING_LIGHT_SWITCH)" : "d (>L:A320_LANDING_LIGHT_SWITCH_LEFT) (>L:A320_LANDING_LIGHT_SWITCH_RIGHT)";
+                var mainRpn = isA330A340 ? "(>L:INI_LANDING_LIGHT_SWITCH)" : "d (>L:A320_LANDING_LIGHT_SWITCH_LEFT) (>L:A320_LANDING_LIGHT_SWITCH_RIGHT)";
                 sender.Execute(simConnect, $"{landingCode} {mainRpn} {noseCode} (>L:INI_TAXI_LIGHT_SWITCH)");
             }
             else if (simConnect.IsAtr)
