@@ -31,6 +31,8 @@ namespace Controlzmo.Views
                 data.viewIndex = view.Current.viewType == 2 && view.Current.viewIndex == 10 ? 11 : 10;
             else if (simConnect.IsIni310)
                 data.viewIndex = view.Current.viewType == 2 && view.Current.viewIndex == 22 ? 23 : 22;
+            else if (simConnect.IsIni343)
+                data.viewIndex = view.Current.viewType == 2 && view.Current.viewIndex == 13 ? 14 : 13;
             else if (simConnect.IsIniBuilds)
                 data.viewIndex = view.Current.viewType == 2 && view.Current.viewIndex == 12 ? 13 : 12;
             else if (simConnect.IsAtr)
