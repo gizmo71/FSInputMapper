@@ -425,7 +425,7 @@ _logging!.LogDebug($"Received {e} for {String.Join(", ", notifications)}: {Conve
         public bool IsAtr72 { get => Is2020Atr72 || aircraftFile.StartsWith("MICROSOFT_ATR\\PRESETS\\MICROSOFT\\72600"); }
         public bool Is2020Atr { get => Is2020Atr42 || Is2020Atr72; }
         public bool IsAtr { get => IsAtr42 || IsAtr72; }
-        public bool IsIniBuilds { get => IsIni310 || IsIni320 || IsIni321 || IsIni330 || IsIni337 || IsIni343 || IsIni400M; }
+        public bool IsIniBuilds { get => IsIni310 || IsIni320 || IsIni321 || IsIni330 || IsIni337 || IsIni343 || IsIni350 || IsIni400M; }
         public bool IsAsoboB38M { get => aircraftFile.StartsWith("ASOBO_B737MAX\\PRESETS\\ASOBO\\B737MAX8_"); }
         public bool IsB748 { get => aircraftFile.Equals("ASOBO_B747_8I") || aircraftFile.StartsWith("ASOBO_B747_8I\\PRESETS\\MICROSOFT\\B_B747_8_"); }
         public bool IsB78x { get => IsKuroB788 || IsHorizonB789 | IsAsoboB78X; }
