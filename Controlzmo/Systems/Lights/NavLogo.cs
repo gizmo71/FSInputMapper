@@ -53,7 +53,7 @@ namespace Controlzmo.Systems.Lights
             if (sc.IsFenix)
                 subValues = [data.fenix == 1];
             else if (sc.IsIni350)
-                subValues = [data.ini350Logo switch { 0 => true, 2 => false, _ => null }, data.ini350Nav < 2];
+                subValues = [data.ini350Logo switch { 2 => false, _ => true }, data.ini350Nav < 2];
             else if (sc.IsIniBuilds)
                 subValues = [data.ini == 1];
             else if (sc.IsAtr)
