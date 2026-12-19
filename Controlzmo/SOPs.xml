@@ -255,7 +255,7 @@
 		<Text type=".*">Preparation 15m-2h, block time counts</Text>
 		<Text type="A...">5s between starts</Text>
 		<Text type="B...">10s between starts</Text>
-		<Text type="A319|A32[01]|A2[01]N|A388|B...">Warm up; cool down</Text>
+		<Text type="A319|A32[01]|A2[01]N|A34.|A388|B...">Warm up; cool down</Text>
 		<Text type="A33[23]|A35.">Warm up (5m); cool down (5m)</Text>
 		<Text type="A319|A32[01]|A2[01]N">OETA (2m)</Text>
 		<Text type="A33[23]|A35.">OETA (2m, either engine)</Text>
@@ -264,7 +264,7 @@
 		<Text type="A388">Must have fuel &ge;2800kg on landing</Text>
 		<Text type="A319|A32[01]|A2[01]N">Must have fuel &ge;1200kg on landing</Text>
 		<Text type="A33[23]|A35.|B7..">Must have fuel &ge;2300kg on landing</Text>
-		<Text type="A388|A340">Must have fuel &ge;2800kg on landing</Text>
+		<Text type="A388|A34.">Must have fuel &ge;2800kg on landing</Text>
 		<Text type=".*">Fully stablised at 1000ft AGL</Text>
 		<Text type=".*">Rejected 2G</Text>
 	</Airline>
