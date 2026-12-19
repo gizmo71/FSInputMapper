@@ -103,7 +103,7 @@ namespace Controlzmo.Systems.PilotMonitoring
             if (data.kias < 49) {
                 wasAbove80 = wasAboveVR = false;
                 // Some aircraft do this for us.
-                wasAboveV1 = simConnect.IsA380X || simConnect.IsIni330 || simConnect.IsIni337 || simConnect.IsA339 || simConnect.IsIni343 || simConnect.IsB78x;
+                wasAboveV1 = IsV1CallAutomatic(simConnect);
                 hubContext.Clients.All.SetFromSim(v1Setter.GetId(), data.v1);
                 hubContext.Clients.All.SetFromSim(vrSetter.GetId(), data.vr);
                 hubContext.Clients.All.SetFromSim(v2Setter.GetId(), data.v2);
@@ -121,6 +121,8 @@ namespace Controlzmo.Systems.PilotMonitoring
                 _ = SetAndCallIfRequired(data.vr, data.kias, "rotate", ref wasAboveVR, 3);
             }
         }
+
+        private bool IsV1CallAutomatic(ExtendedSimConnect simConnect) => simConnect.IsIni330 || simConnect.IsIni337 || simConnect.IsA339 || simConnect.IsIni343 || simConnect.IsIni350 || simConnect.IsA380X || simConnect.IsB78x;
 
         private bool SetAndCallIfRequired(Int32 calledSpeed, Int32 actualSpeed, string call, ref bool? wasAbove, int offset)
         {
