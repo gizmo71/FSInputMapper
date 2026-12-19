@@ -2,7 +2,6 @@
 using Controlzmo.Systems.JetBridge;
 using Lombok.NET;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.FlightSimulator.SimConnect;
 using SimConnectzmo;
 using System;
