@@ -15,6 +15,8 @@ namespace Controlzmo.Systems.Lights
         public int fenix;
         [SimVar("L:INI_BEACON_LIGHT_SWITCH", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public int ini;
+        [SimVar("L:INI_LIGHTS_BEACON", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public int ini350;
         [SimVar("L:MSATR_ELTS_BEACON", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public int atr;
         [SimVar("LIGHT BEACON", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
@@ -39,6 +41,8 @@ namespace Controlzmo.Systems.Lights
             bool value;
             if (sc.IsFenix)
                 value = data.fenix == 1;
+            else if (sc.IsIni350)
+                value = data.ini350 == 1;
             else if (sc.IsIniBuilds)
                 value = data.ini == 1;
             else if (sc.IsAtr)
@@ -50,7 +54,9 @@ namespace Controlzmo.Systems.Lights
 
         public void SetInSim(ExtendedSimConnect simConnect, bool? value) {
             var code = value == true ? 1u : 0u;
-            if (simConnect.IsIniBuilds)
+            if (simConnect.IsIni350)
+                sender.Execute(simConnect, $"{code} (>B:AIRLINER_LIGHTS_EXT_BEACON_SET)");
+            else if (simConnect.IsIniBuilds)
                 sender.Execute(simConnect, $"{code} (>L:INI_BEACON_LIGHT_SWITCH)");
             else if (simConnect.IsAtr)
                 sender.Execute(simConnect, $"{code} (>L:MSATR_ELTS_BEACON)");

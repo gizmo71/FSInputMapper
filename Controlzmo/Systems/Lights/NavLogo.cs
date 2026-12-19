@@ -16,6 +16,10 @@ namespace Controlzmo.Systems.Lights
         public int fenix;
         [SimVar("L:INI_LOGO_LIGHT_SWITCH", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public int ini;
+        [SimVar("L:INI_LIGHTS_LOGO", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public int ini350Logo; // 2 off, 1 auto (the default?), 0 on
+        [SimVar("L:INI_LIGHTS_NAV", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public int ini350Nav; // 2 off, 1 '2', 2 '1' (yes, really, FFS!)
         [SimVar("L:MSATR_ELTS_LOGO", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public int atrLogo;
         [SimVar("L:MSATR_ELTS_NAV", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
@@ -41,13 +45,15 @@ namespace Controlzmo.Systems.Lights
         private readonly IHubContext<ControlzmoHub, IControlzmoHub> hub;
 
         public string GetId() => "lightsLogoNav";
-        public SIMCONNECT_PERIOD GetInitialRequestPeriod() => SIMCONNECT_PERIOD.SECOND;
+        public SIMCONNECT_PERIOD GetInitialRequestPeriod() => SIMCONNECT_PERIOD.VISUAL_FRAME;
 
         public override void Process(ExtendedSimConnect sc, LogoNavData data)
         {
             IEnumerable<bool?> subValues = [];
             if (sc.IsFenix)
                 subValues = [data.fenix == 1];
+            else if (sc.IsIni350)
+                subValues = [data.ini350Logo switch { 0 => true, 2 => false, _ => null }, data.ini350Nav < 2];
             else if (sc.IsIniBuilds)
                 subValues = [data.ini == 1];
             else if (sc.IsAtr)
@@ -62,6 +68,8 @@ namespace Controlzmo.Systems.Lights
             var state = value ? 1u : 0u;
             if (simConnect.IsFenix)
                 sender.Execute(simConnect, $"{state} (>L:S_OH_EXT_LT_NAV_LOGO)");
+            else if (simConnect.IsIni350)
+                sender.Execute(simConnect, $"{2u - state * 2} (>B:AIRLINER_LIGHTS_EXT_LOGO_SET) {2u - state * 2} (>B:AIRLINER_LIGHTS_EXT_NAV_SET)");
             else if (simConnect.IsIniBuilds)
                 sender.Execute(simConnect, $"{2u - state} (>L:INI_LOGO_LIGHT_SWITCH)");
             else if (simConnect.IsAtr)
