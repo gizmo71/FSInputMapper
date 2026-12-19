@@ -17,6 +17,8 @@ namespace Controlzmo.Systems.Lights
         public Int32 fenix;
         [SimVar("L:INI_TAXI_LIGHT_SWITCH", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 ini;
+        [SimVar("L:INI_LIGHTS_NOSE", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 ini350;
         [SimVar("L:MSATR_ELTS_TAXI_TO", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 atr;
         [SimVar("L:LIGHTING_LANDING_1", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
@@ -52,6 +54,8 @@ namespace Controlzmo.Systems.Lights
             IEnumerable<bool?> subValues = [];
             if (sc.IsFenix)
                 subValues = [data.fenix > 0, data.fenixTurnoff == 1];
+            else if (sc.IsIni350)
+                subValues = [data.ini350 < 2];
             else if (sc.IsIniBuilds)
                 subValues = [data.ini < 2, data.iniTurnoff == 1];
             else if (sc.IsAtr)
@@ -95,6 +99,11 @@ namespace Controlzmo.Systems.Lights
             {
                 var code = isOn ? (state.IsLandingOn ? 2u : 1u) : 0u;
                 sender.Execute(simConnect, $"{code} (>L:S_OH_EXT_LT_NOSE)");
+            }
+            else if (simConnect.IsIni350)
+            {
+                var code = isOn ? (state.IsLandingOn ? 0u : 1u) : 2u;
+                sender.Execute(simConnect, $"{code} (>B:AIRLINER_LIGHTS_EXT_NOSE_SET)");
             }
             else if (simConnect.IsIniBuilds)
             {

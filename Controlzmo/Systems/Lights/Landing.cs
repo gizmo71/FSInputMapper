@@ -28,6 +28,8 @@ namespace Controlzmo.Systems.Lights
         public int iniRight;
         [SimVar("L:INI_LANDING_LIGHT_SWITCH", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public int ini;
+        [SimVar("L:INI_LIGHTS_LANDING", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public int ini350;
         [SimVar("L:S_OH_EXT_LT_LANDING_L", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public int fenixLeft;
         [SimVar("L:S_OH_EXT_LT_LANDING_R", "Number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
@@ -63,6 +65,8 @@ namespace Controlzmo.Systems.Lights
                 subValues = [data.fbw787Left != 0, data.fbw787Right != 0, data.b789Centre != 0];
             else if (sc.IsIni321 || sc.IsIni320)
                 subValues = new int[] { data.iniLeft, data.iniRight }.Select(FromIniFbwSwitch);
+            else if (sc.IsIni350)
+                subValues = [data.ini350 != 0];
             else if (sc.IsIniBuilds)
                 subValues = [data.ini != 0];
             else if (sc.IsAtr)
@@ -103,6 +107,11 @@ namespace Controlzmo.Systems.Lights
                 var landingCode = isOn ? 2u : 0u;
                 var noseCode = state.IsTaxiOn ? (isOn ? 2u : 1u) : 0u;
                 sender.Execute(simConnect, $"{landingCode} (>L:S_OH_EXT_LT_LANDING_L) {landingCode} (>L:S_OH_EXT_LT_LANDING_R) {noseCode} (>L:S_OH_EXT_LT_NOSE)");
+            }
+            else if (simConnect.IsIni350)
+            {
+                var noseCode = state.IsTaxiOn ? (isOn ? 0u : 1u) : 2u;
+                sender.Execute(simConnect, $"{(isOn ? 1 : 0)} (>B:AIRLINER_LIGHTS_EXT_LANDING_SET) {noseCode} (>B:AIRLINER_LIGHTS_EXT_NOSE_SET)");
             }
             else if (simConnect.IsIniBuilds)
             {
