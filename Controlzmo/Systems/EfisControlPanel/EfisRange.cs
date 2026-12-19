@@ -108,6 +108,8 @@ namespace Controlzmo.Systems.EfisControlPanel
                 command = $"1 (>L:MSATR_EFIS_RNG_{IncOrDec(op)}_1)";
             else if (simConnect.IsB78x)
                 command =$"(>H:AS01B_MFD_1_Range_{IncOrDec(op)})";
+            else if (simConnect.IsIni350)
+                command =$"1 (>B:AIRLINER_EFIS_RANGE_LEFT_{IncOrDec(op)})";
             else if (simConnect.IsA380X)
                 command =$"(>K:A32NX.FCU_EFIS_L_RANGE_{IncOrDec(op)})";
             else
