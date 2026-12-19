@@ -21,10 +21,12 @@ namespace Controlzmo.Systems.Apu
         public Int32 isApuBleedOnFenix;
         [SimVar("L:I_OH_PNEUMATIC_APU_BLEED_U", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 isApuBleedFaultFenix;
+        [SimVar("L:INI_AIR_BLEED_APU_FAULT", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 isApuBleedFaultA350;
         [SimVar("L:INI_APU_BLEED_BUTTON", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 isApuBleedOnIni;
         [SimVar("L:INI_AIR_BLEED_APU", "bool", SIMCONNECT_DATATYPE.INT32, 0.5f)]
-        public Int32 isApuBleedOnIni343;
+        public Int32 isApuBleedOnIni343350;
         [SimVar("ABSOLUTE TIME", "seconds", SIMCONNECT_DATATYPE.FLOAT64, 3.5f)]
         public Double nowSeconds;
     };
@@ -40,7 +42,7 @@ namespace Controlzmo.Systems.Apu
 
         public override void Process(ExtendedSimConnect simConnect, ApuBleedData data) {
             if (simConnect.IsFenix) { data.isApuBleedOn = data.isApuBleedOnFenix; data.isApuBleedFault = data.isApuBleedFaultFenix; }
-            else if (simConnect.IsIni343) { data.isApuBleedOn = data.isApuBleedOnIni343; data.isApuBleedFault = 0; }
+            else if (simConnect.IsIni343 || simConnect.IsIni350) { data.isApuBleedOn = data.isApuBleedOnIni343350; data.isApuBleedFault = data.isApuBleedFaultA350; }
             else if (simConnect.IsIniBuilds) { data.isApuBleedOn = data.isApuBleedOnIni; data.isApuBleedFault = 0; }
             string colour = "black";
             if (data.isApuBleedFault != 0) colour = "red";
@@ -49,7 +51,9 @@ namespace Controlzmo.Systems.Apu
         }
 
         public void SetInSim(ExtendedSimConnect simConnect, object? value) {
-            if (simConnect.IsIniBuilds)
+            if (simConnect.IsIni350)
+                sender.Execute(simConnect, "(>B:AIRLINER_AIR_APU_BLEED_TOGGLE)");
+            else if (simConnect.IsIniBuilds)
             {
                 var lvar = simConnect.IsIni343 ? "INI_AIR_BLEED_APU" : "INI_APU_BLEED_BUTTON";
                 sender.Execute(simConnect, $"(L:{lvar}) ! (>L:{lvar})");

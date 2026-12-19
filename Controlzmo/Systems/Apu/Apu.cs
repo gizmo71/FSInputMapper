@@ -68,6 +68,8 @@ namespace Controlzmo.Systems.Apu
                 sender.Execute(simConnect, "(L:S_OH_ELEC_APU_MASTER) ! (>L:S_OH_ELEC_APU_MASTER)");
             else if (simConnect.IsFBW)
                 sender.Execute(simConnect, "1 (L:A32NX_OVHD_APU_MASTER_SW_PB_IS_ON, Bool) - (>L:A32NX_OVHD_APU_MASTER_SW_PB_IS_ON)");
+            else if (simConnect.IsIni350)
+                sender.Execute(simConnect, "(>B:AIRLINER_APU_MASTER_SWITCH_TOGGLE)");
             else if (simConnect.IsIniBuilds)
                 sender.Execute(simConnect, "(L:INI_APU_MASTER_SWITCH_CMD) ! (>L:INI_APU_MASTER_SWITCH_CMD)");
             else if (simConnect.IsB78x) // Toggles on/off but doesn't start
@@ -138,6 +140,8 @@ namespace Controlzmo.Systems.Apu
                 sender.Execute(simConnect, "(L:S_OH_ELEC_APU_START) 2 + (>L:S_OH_ELEC_APU_START)");
             else if (simConnect.IsFBW)
                 sender.Execute(simConnect, "(L:A32NX_OVHD_APU_START_PB_IS_AVAILABLE, Bool) if { 1 (>L:A32NX_OVHD_APU_START_PB_IS_ON, Bool) }");
+            else if (simConnect.IsIni350)
+                sender.Execute(simConnect, "(>B:AIRLINER_APU_START_TOGGLE)");
             else if (simConnect.IsIniBuilds)
                 sender.Execute(simConnect, "1 (>L:INI_APU_START_BUTTON_CMD)");
             else if (simConnect.IsB78x)
