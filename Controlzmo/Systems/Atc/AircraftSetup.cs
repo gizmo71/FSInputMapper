@@ -57,7 +57,7 @@ namespace Controlzmo.Systems.Atc
             else if (simConnect.IsIniBuilds && !simConnect.IsIni321)
             {
                 sender.Execute(simConnect, "1 (>L:INI_TCAS_MODE_PEDESTAL) 2 (>L:INI_TCAS_STBY_STATE)");
-                if (simConnect.IsIni343)
+                if (simConnect.IsIni343 || simConnect.IsIni350)
                     sender.Execute(simConnect, "100 (>L:INI_RMP1_1_VOLUME) 1 (>L:INI_RMP1_1_RECEIVE_SEL) 1 (>L:INI_RMP1_TRANSMIT_CHANNEL)");
             }
 
