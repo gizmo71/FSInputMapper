@@ -17,6 +17,8 @@ namespace Controlzmo.Systems.Lights
         public Int32 fbw;
         [SimVar("L:S_OH_EXT_LT_STROBE", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 fenix;
+        [SimVar("L:INI_LIGHTS_STROBE", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
+        public Int32 ini350;
         [SimVar("L:INI_STROBE_LIGHT_SWITCH", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
         public Int32 ini;
         [SimVar("L:MSATR_ELTS_STROBE", "number", SIMCONNECT_DATATYPE.INT32, 0.5f)]
@@ -41,6 +43,8 @@ namespace Controlzmo.Systems.Lights
             bool? value;
             if (sc.IsFenix)
                 value = data.fenix == 2;
+            else if (sc.IsIni350)
+                value = data.ini350 switch { 0 => true, 2 => false, _ => null };
             else if (sc.IsIniBuilds)
                 value = data.ini == 0;
             else if (sc.IsAtr)
@@ -65,6 +69,8 @@ namespace Controlzmo.Systems.Lights
             }
             else if (simConnect.IsFenix)
                 sender.Execute(simConnect, $"{(isOn ? 2 : 0)} (>L:S_OH_EXT_LT_STROBE)");
+            else if (simConnect.IsIni350)
+                sender.Execute(simConnect, $"{(isOn ? 0 : 2)} (>B:AIRLINER_LIGHTS_EXT_STROBE_SET)");
             else if (simConnect.IsIniBuilds)
                 sender.Execute(simConnect, $"{(isOn ? 0 : 2)} (>L:INI_STROBE_LIGHT_SWITCH)");
             else if (simConnect.IsAtr)
