@@ -48,7 +48,7 @@ namespace Controlzmo.Systems.Controls.Engine
 
             if (sc.IsFenix)
                 setter = SetFenix;
-            else if (sc.IsIni330 || sc.IsIni343 || sc.IsIni321)
+            else if (sc.IsIni330 || sc.IsIni343 || sc.IsIni350 || sc.IsIni321)
                 setter = SetIni;
             else if (sc.IsAtr)
                 setter = SetAtr;
