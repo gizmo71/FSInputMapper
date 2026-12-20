@@ -197,11 +197,14 @@
 	</Airline>
 	<Airline callsign="^(japan air|commuter|orange liner)$"> <!-- vJAL -->
 		<Text type=".*">Preparation 10-90 minutes, air time counts</Text>
-		<Text type=".*">1m between starts; warm up; cool down</Text>
+		<Text type=".*">1m between starts</Text>
+		<Text type="AT..|A32.|A2.N|B.*">Warm up; cool down</Text>
+		<Text type="A35.">Warm up (5m); cool down (5m)</Text>
 		<Text type=".*">&udarr;Taxi speed limit (60s grace)</Text>
 		<Text type=".*">&uarr;Step climb</Text>
-		<Text type=".*">Flight time &gt;35%/45m of scheduled → review</Text>
+		<Text type=".*">Fully stablised from 1000ft AGL</Text>
 		<Text type=".*">Rejected 3G</Text>
+		<Text type=".*">Flight time &gt;35%/45m of scheduled → review</Text>
 	</Airline>
 	<Airline callsign="^(qantas|q[- ]?link|jet[ -]?star)$">
 		<Text type=".*">Preparation 15-150 minutes, block time counts</Text>
