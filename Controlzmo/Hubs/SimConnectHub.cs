@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SimConnectzmo;
+using System.Net.Http;
 
 namespace Controlzmo.Hubs
 {
@@ -24,6 +25,7 @@ namespace Controlzmo.Hubs
         private readonly SimConnectHolder holder;
         private readonly ILogger<ControlzmoHub> _logger;
         private readonly IDictionary<string, ISettable> settables;
+        private readonly HttpClient httpClient = new HttpClient();
 
         public ControlzmoHub(IServiceProvider serviceProvider)
         {
@@ -57,6 +59,12 @@ namespace Controlzmo.Hubs
             rawSettable.SetInSim(simConnect!, typedValue);
 
             await Task.CompletedTask;
+        }
+
+        public async Task ResetFsltl()
+        {
+            using var response = await httpClient.GetAsync("http://localhost:42888/reset");
+            _logger.LogInformation($"FSLTL reset resulted in {response.StatusCode}");
         }
     }
 }
