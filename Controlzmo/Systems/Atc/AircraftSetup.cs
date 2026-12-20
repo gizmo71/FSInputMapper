@@ -62,6 +62,7 @@ namespace Controlzmo.Systems.Atc
                     sender.Execute(simConnect, "100 (>L:INI_RMP1_1_VOLUME) 1 (>L:INI_RMP1_1_RECEIVE_SEL) 1 (>L:INI_RMP1_TRANSMIT_CHANNEL)");
                     sender.Execute(simConnect, "(L:INI_COCKPIT_DOOR) if{ (>B:AIRLINER_COCKPIT_DOOR_HANDLE_OUTTER_CS_TOGGLE) }");
                     sender.Execute(simConnect, "(L:INI_LIGHTS_STROBE) 1 == if{ 2 (>B:AIRLINER_LIGHTS_EXT_STROBE_SET) } 0 (>L:INI_HUD_COVER_LEFT)");
+                    sender.Execute(simConnect, "(B:AIRLINER_FCU_HUD_BRIGHTNESS_LEFT_Set) 5 < if{ 5 (>B:AIRLINER_FCU_HUD_BRIGHTNESS_LEFT_Set) }");
                 }
             }
 
