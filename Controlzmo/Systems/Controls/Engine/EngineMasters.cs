@@ -31,11 +31,11 @@ namespace Controlzmo.Systems.Controls.Engine
             => sender.Execute(sc, $"{(isOn ? 1u : 0u)} (>L:INI_MIXTURE_RATIO{engineId}_HANDLE)");
 
         private void SetAtr(ExtendedSimConnect sc, Boolean isOn, uint engineId)
-            => inputEvents.Send(sc, $"ENGINE_FUEL_LEVER_MIXTURE_{engineId}", isOn ? 1 : 0);
+            => inputEvents.Send(sc, $"ENGINE_FUEL_LEVER_MIXTURE_{engineId}", isOn ? 1.0 : 0.0);
 
         private void SetDreamliner(ExtendedSimConnect sc, Boolean isOn, uint engineId)
         {
-            inputEvents.Send(sc, $"ENGINE_STARTER_{engineId}", isOn ? 1 : 0);
+            inputEvents.Send(sc, $"ENGINE_STARTER_{engineId}", isOn ? 1.0 : 0.0);
             SetDefault(sc, isOn, engineId);
         }
         private void SetDefault(ExtendedSimConnect sc, Boolean isOn, uint engineId)
