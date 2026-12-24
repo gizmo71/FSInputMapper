@@ -92,7 +92,7 @@ namespace Controlzmo.Systems.FlightControlUnit
             {
                 while (value != 0)
                 {
-                    if (simConnect.IsIni330 || simConnect.IsIni343)
+                    if (simConnect.IsIni330 || simConnect.IsIni337 || simConnect.IsIni343)
                         inputEvents.Send(simConnect, "AIRLINER_MCU_HDG", (double) Math.Sign(value));
                     else if (simConnect.IsIni350)
                         inputEvents.Send(simConnect, "AIRLINER_FCU_HDG_KNOB", (double) Math.Sign(value));

@@ -81,7 +81,7 @@ namespace Controlzmo.Systems.FlightControlUnit
             else
                 while (value != 0)
                 {
-                    if (simConnect.IsIni330 || simConnect.IsIni343)
+                    if (simConnect.IsIni330 || simConnect.IsIni337 || simConnect.IsIni343)
                         inputEvents.Send(simConnect, "AIRLINER_MCU_ALT", (double) Math.Sign(value));
                     else if (simConnect.IsIni350)
                         inputEvents.Send(simConnect, "AIRLINER_FCU_ALT_KNOB", (double) Math.Sign(value));

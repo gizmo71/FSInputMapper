@@ -3,6 +3,7 @@ using Controlzmo.SimConnectzmo;
 using Controlzmo.Systems.Atc;
 using Controlzmo.Systems.JetBridge;
 using Lombok.NET;
+using Microsoft.FlightSimulator.SimConnect;
 using SimConnectzmo;
 using System;
 using System.Timers;
@@ -48,7 +49,7 @@ namespace Controlzmo.Systems.Controls.Engine
 
             if (sc.IsFenix)
                 setter = SetFenix;
-            else if (sc.IsIni330 || sc.IsIni343 || sc.IsIni350 || sc.IsIni321)
+            else if (sc.IsIni330 || sc.IsIni337 || sc.IsIni343 || sc.IsIni350 || sc.IsIni321)
                 setter = SetIni;
             else if (sc.IsAtr)
                 setter = SetAtr;
