@@ -18,7 +18,7 @@ namespace Controlzmo.Systems.FlightControlUnit
         public void OnPress(ExtendedSimConnect sc) {
             if (sc.IsA32NX || sc.IsA339 || sc.IsA380X)
                 sender.Execute(sc, "(L:A32NX_AUTOPILOT_1_ACTIVE) if{ (>K:A32NX.FCU_AP_2_PUSH) } els{ (>K:A32NX.FCU_AP_1_PUSH) }");
-            else if (sc.IsIni321 || sc.IsIni330 || sc.IsIni343 || sc.IsIni350)
+            else if (sc.IsIni321 || sc.IsIni330 || sc.IsIni337 || sc.IsIni343 || sc.IsIni350)
                 sender.Execute(sc, "1 (L:INI_ap1_on) if{ (>L:INI_AP2_BUTTON) } els{ (>L:INI_AP1_BUTTON) }");
             else if (sc.IsAtr)
                 sender.Execute(sc, "1 (L:MSATR_FGCP_STAT_AP) - (>L:MSATR_FGCP_AP)"); // Also turns on YD
