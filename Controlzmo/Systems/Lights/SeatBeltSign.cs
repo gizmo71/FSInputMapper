@@ -58,7 +58,7 @@ namespace Controlzmo.Systems.Lights
             else if (simConnect.IsIniBuilds)
             {
                 desiredValue = value == true ? 0 : 2;
-                if (simConnect.IsIni330) desiredValue = 1 - (desiredValue / 2);
+                if (simConnect.IsIni330 || simConnect.IsIni337) desiredValue = 1 - (desiredValue / 2);
                 action = $"{desiredValue} (>L:INI_SEATBELTS_SWITCH)";
             }
             else if (simConnect.IsB78x)
