@@ -45,6 +45,8 @@
 		<Text type=".*">Pauses for &gt;2% of flight → invalidated</Text>
 		<Text type=".*">Multiple flight bonus</Text>
 	</Airline>
+	<Airline callsign="^(alitalia)$"> <!-- TODO add other vDLH Group as required -->
+	</Airline>
 	<Airline callsign="^(?:b(?:ee)?[- ]?line)$"> <!-- vBrussels -->
 		<Text type=".*">Preparation 20-120 minutes, air time counts</Text>
 		<Text type="A333">5s between starts</Text>
