@@ -28,7 +28,10 @@ namespace Controlzmo.Systems.EfisControlPanel
 
         internal void InUse(ExtendedSimConnect sc, bool isInUse)
         {
-            sender.Execute(sc, $"{(isInUse ? 1 : 0)} (>B:AIRLINER_HUD_1_Set)");
+            string? command = null;
+            if (sc.IsB78x) command = $"{(isInUse ? 1 : 0)} (>B:AIRLINER_HUD_1_Set)";
+            if (sc.IsIni350) command = $"{(isInUse ? 1 : 0)} (>B:AIRLINER_HUD_HANDLE_LEFT_Set)";
+            sender.Execute(sc, command);
         }
     }
 }

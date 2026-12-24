@@ -66,10 +66,7 @@ Console.WriteLine($"JetBridge reply ID {data.id} = '{data.data}'");
 
         public string GetClientDataName() => DownlinkClientDataName;
 
-        public void Execute(ExtendedSimConnect _, string code)
-        {
-            Execute(_, delegate(ExtendedSimConnect _) { return code; });
-        }
+        public void Execute(ExtendedSimConnect _, string? code) => Execute(_, delegate(ExtendedSimConnect _) { return code; });
 
         public void Execute(ExtendedSimConnect _, DynamicQueueEntry codeSource)
         {

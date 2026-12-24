@@ -271,6 +271,11 @@ System.Console.WriteLine($"-> {value} led to {command}");
                 inputEvents.Send(sc!, "AIRLINER_CPT_BARO_SET", direction * 1.0);
                 return;
             }
+            else if (sc!.IsIni350)
+            {
+                inputEvents.Send(sc!, "AIRLINER_EFIS_QNH_PRESSURE_SELECTOR_LEFT", direction * 1.0);
+                return;
+            }
             else if (sc!.IsIni320 || sc!.IsIni321)
             {
                 inputEvents.Send(sc!, "INSTRUMENT_QNH_CPT_KNOB", direction * 1.0);
