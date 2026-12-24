@@ -45,7 +45,18 @@
 		<Text type=".*">Pauses for &gt;2% of flight → invalidated</Text>
 		<Text type=".*">Multiple flight bonus</Text>
 	</Airline>
-	<Airline callsign="^(alitalia)$"> <!-- TODO add other vDLH Group as required -->
+	<Airline callsign="^(alitalia|it[- ]?arrow)$"> <!-- TODO add other vDLH Group callsigns as required -->
+		<Text type=".*">? time counts</Text>
+		<Text type="A3[3458].|B78.">Preparation 15-120 minutes</Text>
+		<Text type="A319|A32[01]|A2[01]N">Preparation 15-90 minutes</Text>
+		<Text type=".*">&uarr; Departure &pm;15m</Text>
+		<Text type=".*">Warm up; cool down</Text>
+		<Text type=".*">&darr;Taxi speed limit (5s grace)</Text>
+		<Text type=".*">Stabilised approach, MLW checked</Text>
+		<Text type=".*">Rejected 600fpm or 2.2G</Text>
+		<Text type="A319|A32[01]|A2[01]N">Must have fuel &ge;2T on landing</Text>
+		<Text type="A3[3458].|B78.">Must have fuel &ge;4T on landing</Text>
+		<Text type=".*">Pauses for &gt;5% of flight → invalidated</Text>
 	</Airline>
 	<Airline callsign="^(?:b(?:ee)?[- ]?line)$"> <!-- vBrussels -->
 		<Text type=".*">Preparation 20-120 minutes, air time counts</Text>
