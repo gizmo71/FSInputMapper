@@ -7,12 +7,14 @@ using System;
 namespace Controlzmo.Systems.Atc
 {
     [Component] public class Com1VolumeSetEvent : IEvent { public string SimEvent() => "COM1_VOLUME_SET"; }
+    [Component] public class QuickPreflightEvent : IEvent { public string SimEvent() => "TOOLS_QUICK_PREFLIGHT"; }
 
     [Component, RequiredArgsConstructor]
     public partial class AircraftSetup : ISettable<string?>
     {
         private readonly JetBridgeSender sender;
         private readonly Com1VolumeSetEvent volume;
+        private readonly QuickPreflightEvent quickPreflight;
         private readonly OperationalFlightPlan ofp;
         private Func<int, string> HideYokes = index => $"1 (>L:XMLVAR_YOKEHIDDEN{index})";
 
@@ -21,6 +23,7 @@ namespace Controlzmo.Systems.Atc
         public void SetInSim(ExtendedSimConnect simConnect, string? value)
         {
             simConnect.SendEvent(volume, 100);
+            simConnect.SendEvent(quickPreflight, 100);
 
             if (simConnect.IsB78x)
             {
